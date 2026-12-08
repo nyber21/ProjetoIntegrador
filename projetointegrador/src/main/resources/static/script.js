@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080";
+const API_URL = "";
 
 const TIPOS = {
   agua:    { rota: "/gastos-agua",    unidade: "L"   },
