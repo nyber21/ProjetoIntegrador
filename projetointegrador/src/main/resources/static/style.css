@@ -37,7 +37,7 @@ body {
 .tela { display: none; animation: entrar 0.45s ease-out; }
 #inicio { display: block; }
 .tela:target { display: block; }
-.pagina:has(#agua:target, #energia:target) #inicio { display: none; }
+.pagina:has(#agua:target, #energia:target, #cadastrar:target) #inicio { display: none; }
 
 @keyframes entrar { from { opacity: 0; transform: translateY(14px); } }
 
@@ -138,20 +138,6 @@ tbody tr:hover { background: var(--painel); }
 .resultado output { font-weight: 800; font-size: 1.4rem; }
 .resultado .custo { color: var(--energia-escura); font-weight: 600; }
 .resultado.aparece { animation: surgir 0.5s cubic-bezier(.2,.9,.3,1.3); }
-
-.dashboard { margin-top: 2.5rem; }
-.dash-grade { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.dash-card { border: 1px solid rgba(128,128,128,.3); border-radius: 12px; padding: 1.25rem; }
-.dash-stats { list-style: none; padding: 0; margin: 0 0 1rem; display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .75rem; }
-.dash-stats li { display: flex; flex-direction: column; font-size: .85rem; }
-.dash-stats strong { font-size: 1.1rem; }
-.dash-stats li.alerta strong { color: #d64545; }
-.dash-grafico { position: relative; height: 240px; margin-bottom: 1rem; }
-.dash-tabela { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.dash-tabela th, .dash-tabela td { text-align: left; padding: .35rem .5rem;
-  border-bottom: 1px solid rgba(128,128,128,.25); }
-
 @keyframes surgir { from { opacity: 0; transform: scale(0.94) translateY(10px); } }
 
 @media (max-width: 520px) {
@@ -162,3 +148,25 @@ tbody tr:hover { background: var(--painel); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== Calculadora de água ===== */
+.calculadora.agua { border-color: var(--agua); }
+.calculadora.agua button { background: var(--agua); }
+.calculadora.agua .resultado { background: #dbe8f7; }
+.calculadora.agua .resultado .custo { color: var(--agua); }
+
+/* ===== Dashboard ===== */
+.dashboard h2 { font-size: 1.3rem; margin-bottom: 16px; }
+.dash-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+.dash-card { background: var(--painel); border-radius: 4px 4px 36px 36px; overflow: hidden; }
+.dash-card h3 { background: var(--cor); color: #fff; text-align: center; padding: 8px; font-size: 1.4rem; }
+.dash-card.agua { --cor: var(--agua); }
+.dash-card.energia { --cor: var(--energia); }
+.dash-corpo { padding: 16px 16px 22px; }
+.dash-stats { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dash-stats li { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--suave); }
+.dash-stats strong { font-size: 1.05rem; color: var(--texto); }
+.dash-stats li.alerta strong { color: var(--desperdicio); }
+.dash-grafico { position: relative; height: 220px; margin-bottom: 16px; background: #fff; border-radius: 6px; padding: 8px; }
+.dash-tabela { min-width: 0; font-size: 0.9rem; }
+.dash-fonte { margin-top: 12px; font-size: 0.75rem; color: var(--suave); }
