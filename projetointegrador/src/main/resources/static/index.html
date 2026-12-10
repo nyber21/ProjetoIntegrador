@@ -1,145 +1,153 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Consumo Consciente – Água e Energia</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consumo Consciente · Energia e Água</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <nav class="menu" aria-label="Principal">
-    <a href="#inicio">Início</a>
-    <a href="#cadastrar">Cadastrar</a>
-    <a href="#agua">Água</a>
-    <a href="#energia">Energia</a>
+<header class="site-header">
+  <div class="site-header-top">
+    <div class="container">
+      <span>Portal de Monitoramento · Consumo de Água e Energia</span>
+      <span>Dados armazenados na AWS · RDS, S3 e Lambda</span>
+    </div>
+  </div>
+
+  <div class="container brand-bar">
+    <div class="brand">
+      <div class="brand-mark">CC</div>
+      <div class="brand-text">
+        <strong>Consumo Consciente</strong>
+        <span>Monitoramento de consumo</span>
+      </div>
+    </div>
+    <span class="status-badge"><span class="dot"></span>Sistema operacional</span>
+  </div>
+
+  <nav class="main-nav" aria-label="Principal">
+    <div class="container">
+      <a class="nav-btn" href="#inicio">Visão geral</a>
+      <a class="nav-btn" href="#cadastrar">Cadastrar</a>
+      <a class="nav-btn" href="#energia">Energia elétrica</a>
+      <a class="nav-btn" href="#agua">Água</a>
+    </div>
   </nav>
+</header>
 
-  <main class="pagina">
+<main class="app">
 
-    <section class="tela" id="inicio">
-      <header class="titulo">
-        <h1>Consumo Consciente</h1>
-        <p class="sub">Acompanhe o consumo de água e energia. Para registrar um novo consumo, use a aba Cadastrar.</p>
-      </header>
+  <!-- VISÃO GERAL (painel alimentado pelo S3) -->
+  <section class="tela" id="inicio">
+    <div class="page-heading">
+      <h1>Visão geral do consumo</h1>
+      <span class="sub">Atualizado a cada cadastro</span>
+    </div>
 
-      <div class="dashboard" id="dashboard">
-        <h2>Painel de consumo</h2>
-        <div class="dash-grade">
-          <article class="dash-card agua">
-            <h3>Água</h3>
-            <div class="dash-corpo">
-              <ul class="dash-stats" id="stats-agua"></ul>
-              <div class="dash-grafico"><canvas id="grafico-agua"></canvas></div>
-              <table class="dash-tabela">
-                <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
-                <tbody id="ultimos-agua"></tbody>
-              </table>
-              <p class="dash-fonte" id="fonte-agua">Carregando…</p>
-            </div>
-          </article>
-          <article class="dash-card energia">
-            <h3>Energia</h3>
-            <div class="dash-corpo">
-              <ul class="dash-stats" id="stats-energia"></ul>
-              <div class="dash-grafico"><canvas id="grafico-energia"></canvas></div>
-              <table class="dash-tabela">
-                <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
-                <tbody id="ultimos-energia"></tbody>
-              </table>
-              <p class="dash-fonte" id="fonte-energia">Carregando…</p>
-            </div>
-          </article>
+    <div class="sensor-grid" id="dashboard">
+
+      <article class="sensor-card energy">
+        <div class="card-head">
+          <h2>Energia elétrica</h2>
+          <span class="unit-tag">kWh</span>
         </div>
-      </div>
-    </section>
+        <ul class="dash-stats" id="stats-energia"></ul>
+        <div class="dash-grafico"><canvas id="grafico-energia"></canvas></div>
+        <div class="card-table">
+          <h3>Últimos registros</h3>
+          <div class="table-wrapper">
+            <table class="dash-tabela">
+              <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
+              <tbody id="ultimos-energia"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="dash-fonte" id="fonte-energia">Carregando…</p>
+      </article>
 
-    <section class="tela" id="cadastrar">
-      <header class="titulo">
-        <h1>Cadastrar consumo</h1>
-        <p class="sub">Registre o consumo de água ou de energia.</p>
-      </header>
+      <article class="sensor-card water">
+        <div class="card-head">
+          <h2>Água</h2>
+          <span class="unit-tag">litros</span>
+        </div>
+        <ul class="dash-stats" id="stats-agua"></ul>
+        <div class="dash-grafico"><canvas id="grafico-agua"></canvas></div>
+        <div class="card-table">
+          <h3>Últimos registros</h3>
+          <div class="table-wrapper">
+            <table class="dash-tabela">
+              <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
+              <tbody id="ultimos-agua"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="dash-fonte" id="fonte-agua">Carregando…</p>
+      </article>
 
-      <div class="cartoes">
+    </div>
+  </section>
 
-        <article class="cartao agua">
-          <h2><a href="#agua">Água</a></h2>
-          <form action="#cadastrar" method="post">
-            <p class="acao">Cadastrar</p>
-            <label for="agua-consumo" class="oculto">Consumo (litros)</label>
-            <input type="number" id="agua-consumo" placeholder="Consumo (litros)" name="consumo" min="0" step="0.01" required>
-            <label for="agua-data" class="oculto">Data</label>
-            <input type="date" id="agua-data" name="data" required>
-            <button type="submit">Cadastrar água</button>
-          </form>
-        </article>
+  <!-- CADASTRAR -->
+  <section class="tela" id="cadastrar">
+    <div class="page-heading">
+      <h1>Cadastrar consumo</h1>
+      <span class="sub">Cadastro manual</span>
+    </div>
 
-        <article class="cartao energia">
-          <h2><a href="#energia">Energia</a></h2>
-          <form action="#cadastrar" method="post">
-            <p class="acao">Cadastrar</p>
-            <label for="en-consumo" class="oculto">Consumo (kWh)</label>
-            <input type="number" id="en-consumo" placeholder="Consumo (kWh)" name="consumo" min="0" step="0.01" required>
-            <label for="en-data" class="oculto">Data</label>
+    <div class="two-col">
+
+      <article class="cartao energia">
+        <h2><a href="#energia">Energia elétrica</a></h2>
+        <form action="#cadastrar">
+          <div class="campo">
+            <label for="en-consumo">Consumo (kWh)</label>
+            <input type="number" id="en-consumo" name="consumo" placeholder="Informe o consumo" min="0" step="0.01" required>
+          </div>
+          <div class="campo">
+            <label for="en-data">Data</label>
             <input type="date" id="en-data" name="data" required>
-            <button type="submit">Cadastrar energia</button>
-          </form>
-        </article>
-
-      </div>
-    </section>
-
-    <section class="tela agua" id="agua">
-      <h1>Água</h1>
-
-      <div class="totais">
-        <p><strong>—</strong> consumo total</p>
-      </div>
-
-      <div class="rolagem">
-        <table>
-          <thead>
-            <tr><th>Data</th><th>Consumo</th><th>Ações</th></tr>
-          </thead>
-          <tbody>
-            <tr><td colspan="3">Carregando…</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="calculadora agua">
-        <h2>Calcular gasto de água</h2>
-        <form id="form-calc-agua">
-          <div class="campo"><label for="agua-atividade">Atividade</label>
-            <input type="text" id="agua-atividade" placeholder="Ex.: banho"></div>
-          <div class="campo"><label for="agua-vazao">Vazão (L/min)</label>
-            <input type="number" id="agua-vazao" min="0" step="0.1" required></div>
-          <div class="campo"><label for="agua-minutos">Minutos por dia</label>
-            <input type="number" id="agua-minutos" min="0" step="0.1" required></div>
-          <div class="campo"><label for="agua-dias">Dias no mês</label>
-            <input type="number" id="agua-dias" min="1" max="31" value="30" required></div>
-          <div class="campo"><label for="agua-tarifa">Tarifa (R$/m³)</label>
-            <input type="number" id="agua-tarifa" min="0" step="0.01" value="8.00" required></div>
-          <button type="submit">Calcular</button>
+          </div>
+          <button type="submit">Cadastrar energia</button>
         </form>
-        <div class="resultado" id="resultado-agua" hidden>
-          <p><output id="res-litros">0</output> litros por mês (<output id="res-m3">0</output> m³)</p>
-          <p class="custo">R$ <output id="res-custo-agua">0,00</output> por mês</p>
-        </div>
+      </article>
+
+      <article class="cartao agua">
+        <h2><a href="#agua">Água</a></h2>
+        <form action="#cadastrar">
+          <div class="campo">
+            <label for="agua-consumo">Consumo (litros)</label>
+            <input type="number" id="agua-consumo" name="consumo" placeholder="Informe o consumo" min="0" step="0.01" required>
+          </div>
+          <div class="campo">
+            <label for="agua-data">Data</label>
+            <input type="date" id="agua-data" name="data" required>
+          </div>
+          <button type="submit">Cadastrar água</button>
+        </form>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ENERGIA -->
+  <section class="tela energia" id="energia">
+    <div class="page-heading">
+      <h1>Energia elétrica · Registros</h1>
+      <span class="sub">Consumo cadastrado</span>
+    </div>
+
+    <div class="totais">
+      <p><strong>—</strong> consumo total</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Consumo por data</h3>
+        <span class="count">atualizar ou apagar</span>
       </div>
-    </section>
-
-    <section class="tela energia" id="energia">
-      <h1>Energia</h1>
-
-      <div class="totais">
-        <p><strong>—</strong> consumo total</p>
-      </div>
-
-      <div class="rolagem">
+      <div class="table-wrapper">
         <table>
           <thead>
             <tr><th>Data</th><th>Consumo</th><th>Ações</th></tr>
@@ -149,9 +157,14 @@
           </tbody>
         </table>
       </div>
+    </div>
 
-      <div class="calculadora">
-        <h2>Calcular gasto de energia</h2>
+    <div class="panel calculadora">
+      <div class="panel-head">
+        <h3>Calcular gasto de energia</h3>
+        <span class="count">simulação</span>
+      </div>
+      <div class="calc-corpo">
         <form id="form-calc">
           <div class="campo"><label for="aparelho">Aparelho</label>
             <input type="text" id="aparelho" placeholder="Ex.: chuveiro"></div>
@@ -165,16 +178,79 @@
             <input type="number" id="tarifa" min="0" step="0.01" value="0.90" required></div>
           <button type="submit">Calcular</button>
         </form>
-        <div class="resultado" id="resultado" hidden>
-          <p><output id="res-kwh">0</output> kWh por mês</p>
-          <p class="custo">R$ <output id="res-custo">0,00</output> por mês</p>
-        </div>
       </div>
-    </section>
+      <div class="resultado" id="resultado" hidden>
+        <p><output id="res-kwh">0</output> kWh por mês</p>
+        <p class="custo">R$ <output id="res-custo">0,00</output> por mês</p>
+      </div>
+    </div>
+  </section>
 
-  </main>
+  <!-- ÁGUA -->
+  <section class="tela agua" id="agua">
+    <div class="page-heading">
+      <h1>Água · Registros</h1>
+      <span class="sub">Consumo cadastrado</span>
+    </div>
 
-  <script src="https://integrador-s3-242065761170-us-east-1-an.s3.us-east-1.amazonaws.com/assets/chart.umd.js"></script>
-  <script src="script.js"></script>
+    <div class="totais">
+      <p><strong>—</strong> consumo total</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Consumo por data</h3>
+        <span class="count">atualizar ou apagar</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Consumo</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="3">Carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel calculadora">
+      <div class="panel-head">
+        <h3>Calcular gasto de água</h3>
+        <span class="count">simulação</span>
+      </div>
+      <div class="calc-corpo">
+        <form id="form-calc-agua">
+          <div class="campo"><label for="agua-atividade">Atividade</label>
+            <input type="text" id="agua-atividade" placeholder="Ex.: banho"></div>
+          <div class="campo"><label for="agua-vazao">Vazão (L/min)</label>
+            <input type="number" id="agua-vazao" min="0" step="0.1" required></div>
+          <div class="campo"><label for="agua-minutos">Minutos por dia</label>
+            <input type="number" id="agua-minutos" min="0" step="0.1" required></div>
+          <div class="campo"><label for="agua-dias">Dias no mês</label>
+            <input type="number" id="agua-dias" min="1" max="31" value="30" required></div>
+          <div class="campo"><label for="agua-tarifa">Tarifa (R$/m³)</label>
+            <input type="number" id="agua-tarifa" min="0" step="0.01" value="8.00" required></div>
+          <button type="submit">Calcular</button>
+        </form>
+      </div>
+      <div class="resultado" id="resultado-agua" hidden>
+        <p><output id="res-litros">0</output> litros por mês (<output id="res-m3">0</output> m³)</p>
+        <p class="custo">R$ <output id="res-custo-agua">0,00</output> por mês</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>&copy; 2026 Consumo Consciente · UniSENAI SP · Projeto Integrador (CONUV)</span>
+    <span>Hospedado na AWS · EC2, RDS, S3 e Lambda</span>
+  </div>
+</footer>
+
+<script src="https://integrador-s3-242065761170-us-east-1-an.s3.us-east-1.amazonaws.com/assets/chart.umd.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
