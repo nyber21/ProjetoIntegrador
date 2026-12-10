@@ -53,6 +53,30 @@
         </article>
 
       </div>
+
+      <div class="dashboard" id="dashboard">
+        <h2>Painel de consumo</h2>
+        <div class="dash-grade">
+          <article class="dash-card agua">
+            <h3>Água</h3>
+            <ul class="dash-stats" id="stats-agua"></ul>
+            <div class="dash-grafico"><canvas id="grafico-agua"></canvas></div>
+            <table class="dash-tabela">
+              <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
+              <tbody id="ultimos-agua"></tbody>
+            </table>
+          </article>
+          <article class="dash-card energia">
+            <h3>Energia</h3>
+            <ul class="dash-stats" id="stats-energia"></ul>
+            <div class="dash-grafico"><canvas id="grafico-energia"></canvas></div>
+            <table class="dash-tabela">
+              <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
+              <tbody id="ultimos-energia"></tbody>
+            </table>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="tela agua" id="agua">
