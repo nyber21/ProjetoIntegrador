@@ -23,14 +23,51 @@
     <section class="tela" id="inicio">
       <header class="titulo">
         <h1>Consumo Consciente</h1>
-        <p class="sub">Cadastre o consumo. Clique em Água ou Energia para ver o que já foi cadastrado.</p>
+        <p class="sub">Acompanhe o consumo de água e energia. Para registrar um novo consumo, use a aba Cadastrar.</p>
       </header>
 
-      <div class="cartoes" id="cadastrar">
+      <div class="dashboard" id="dashboard">
+        <h2>Painel de consumo</h2>
+        <div class="dash-grade">
+          <article class="dash-card agua">
+            <h3>Água</h3>
+            <div class="dash-corpo">
+              <ul class="dash-stats" id="stats-agua"></ul>
+              <div class="dash-grafico"><canvas id="grafico-agua"></canvas></div>
+              <table class="dash-tabela">
+                <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
+                <tbody id="ultimos-agua"></tbody>
+              </table>
+              <p class="dash-fonte" id="fonte-agua">Carregando…</p>
+            </div>
+          </article>
+          <article class="dash-card energia">
+            <h3>Energia</h3>
+            <div class="dash-corpo">
+              <ul class="dash-stats" id="stats-energia"></ul>
+              <div class="dash-grafico"><canvas id="grafico-energia"></canvas></div>
+              <table class="dash-tabela">
+                <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
+                <tbody id="ultimos-energia"></tbody>
+              </table>
+              <p class="dash-fonte" id="fonte-energia">Carregando…</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tela" id="cadastrar">
+      <header class="titulo">
+        <h1>Cadastrar consumo</h1>
+        <p class="sub">Registre o consumo de água ou de energia.</p>
+      </header>
+
+      <div class="cartoes">
 
         <article class="cartao agua">
           <h2><a href="#agua">Água</a></h2>
-          <form action="#inicio" method="post">
+          <form action="#cadastrar" method="post">
             <p class="acao">Cadastrar</p>
             <label for="agua-consumo" class="oculto">Consumo (litros)</label>
             <input type="number" id="agua-consumo" placeholder="Consumo (litros)" name="consumo" min="0" step="0.01" required>
@@ -42,7 +79,7 @@
 
         <article class="cartao energia">
           <h2><a href="#energia">Energia</a></h2>
-          <form action="#inicio" method="post">
+          <form action="#cadastrar" method="post">
             <p class="acao">Cadastrar</p>
             <label for="en-consumo" class="oculto">Consumo (kWh)</label>
             <input type="number" id="en-consumo" placeholder="Consumo (kWh)" name="consumo" min="0" step="0.01" required>
@@ -53,37 +90,13 @@
         </article>
 
       </div>
-
-      <div class="dashboard" id="dashboard">
-        <h2>Painel de consumo</h2>
-        <div class="dash-grade">
-          <article class="dash-card agua">
-            <h3>Água</h3>
-            <ul class="dash-stats" id="stats-agua"></ul>
-            <div class="dash-grafico"><canvas id="grafico-agua"></canvas></div>
-            <table class="dash-tabela">
-              <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
-              <tbody id="ultimos-agua"></tbody>
-            </table>
-          </article>
-          <article class="dash-card energia">
-            <h3>Energia</h3>
-            <ul class="dash-stats" id="stats-energia"></ul>
-            <div class="dash-grafico"><canvas id="grafico-energia"></canvas></div>
-            <table class="dash-tabela">
-              <thead><tr><th>Data</th><th>Consumo</th></tr></thead>
-              <tbody id="ultimos-energia"></tbody>
-            </table>
-          </article>
-        </div>
-      </div>
     </section>
 
     <section class="tela agua" id="agua">
       <h1>Água</h1>
 
       <div class="totais">
-        <p><strong>12.400 L</strong> consumo total</p>
+        <p><strong>—</strong> consumo total</p>
       </div>
 
       <div class="rolagem">
@@ -92,14 +105,30 @@
             <tr><th>Data</th><th>Consumo</th><th>Ações</th></tr>
           </thead>
           <tbody>
-            <tr><td>28/11/2026</td><td>420 L</td>
-              <td class="acoes"><a href="#agua">Atualizar</a><a href="#agua" class="apagar">Apagar</a></td></tr>
-            <tr><td>27/11/2026</td><td>390 L</td>
-              <td class="acoes"><a href="#agua">Atualizar</a><a href="#agua" class="apagar">Apagar</a></td></tr>
-            <tr><td>26/11/2026</td><td>405 L</td>
-              <td class="acoes"><a href="#agua">Atualizar</a><a href="#agua" class="apagar">Apagar</a></td></tr>
+            <tr><td colspan="3">Carregando…</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="calculadora agua">
+        <h2>Calcular gasto de água</h2>
+        <form id="form-calc-agua">
+          <div class="campo"><label for="agua-atividade">Atividade</label>
+            <input type="text" id="agua-atividade" placeholder="Ex.: banho"></div>
+          <div class="campo"><label for="agua-vazao">Vazão (L/min)</label>
+            <input type="number" id="agua-vazao" min="0" step="0.1" required></div>
+          <div class="campo"><label for="agua-minutos">Minutos por dia</label>
+            <input type="number" id="agua-minutos" min="0" step="0.1" required></div>
+          <div class="campo"><label for="agua-dias">Dias no mês</label>
+            <input type="number" id="agua-dias" min="1" max="31" value="30" required></div>
+          <div class="campo"><label for="agua-tarifa">Tarifa (R$/m³)</label>
+            <input type="number" id="agua-tarifa" min="0" step="0.01" value="8.00" required></div>
+          <button type="submit">Calcular</button>
+        </form>
+        <div class="resultado" id="resultado-agua" hidden>
+          <p><output id="res-litros">0</output> litros por mês (<output id="res-m3">0</output> m³)</p>
+          <p class="custo">R$ <output id="res-custo-agua">0,00</output> por mês</p>
+        </div>
       </div>
     </section>
 
@@ -107,7 +136,7 @@
       <h1>Energia</h1>
 
       <div class="totais">
-        <p><strong>310 kWh</strong> consumo total</p>
+        <p><strong>—</strong> consumo total</p>
       </div>
 
       <div class="rolagem">
@@ -116,12 +145,7 @@
             <tr><th>Data</th><th>Consumo</th><th>Ações</th></tr>
           </thead>
           <tbody>
-            <tr><td>28/11/2026</td><td>10,5 kWh</td>
-              <td class="acoes"><a href="#energia">Atualizar</a><a href="#energia" class="apagar">Apagar</a></td></tr>
-            <tr><td>27/11/2026</td><td>9,8 kWh</td>
-              <td class="acoes"><a href="#energia">Atualizar</a><a href="#energia" class="apagar">Apagar</a></td></tr>
-            <tr><td>26/11/2026</td><td>11,2 kWh</td>
-              <td class="acoes"><a href="#energia">Atualizar</a><a href="#energia" class="apagar">Apagar</a></td></tr>
+            <tr><td colspan="3">Carregando…</td></tr>
           </tbody>
         </table>
       </div>
@@ -151,5 +175,6 @@
   </main>
 
   <script src="https://integrador-s3-242065761170-us-east-1-an.s3.us-east-1.amazonaws.com/assets/chart.umd.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
