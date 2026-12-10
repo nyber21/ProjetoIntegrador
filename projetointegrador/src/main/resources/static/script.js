@@ -189,11 +189,35 @@ document.getElementById("form-calc").addEventListener("submit", (e) => {
   document.getElementById("resultado").hidden = false;
 });
 
+// ---------- calculadora de água ----------
+
+document.getElementById("form-calc-agua").addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const vazao   = Number(document.getElementById("agua-vazao").value);   // L/min
+  const minutos = Number(document.getElementById("agua-minutos").value); // min/dia
+  const dias    = Number(document.getElementById("agua-dias").value);
+  const tarifa  = Number(document.getElementById("agua-tarifa").value);  // R$/m³
+
+  const litros = vazao * minutos * dias;
+  const m3 = litros / 1000;
+  const custo = m3 * tarifa;
+
+  document.getElementById("res-litros").value =
+    litros.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  document.getElementById("res-m3").value =
+    m3.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+  document.getElementById("res-custo-agua").value =
+    custo.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById("resultado-agua").hidden = false;
+});
+
 // ---------- dashboard (Lambda + S3) ----------
 
 const graficos = {};
-const CORES = { agua: "#2b8fd6", energia: "#e8a317" };
+const CORES = { agua: "#10427f", energia: "#ee6c23" };
 
+// Envia a lista atual para a Lambda, que grava o JSON no S3.
 async function sincronizarS3(tipo, acao) {
   try {
     const resp = await fetch(LAMBDA_URL, {
@@ -203,19 +227,22 @@ async function sincronizarS3(tipo, acao) {
     });
     return resp.ok;
   } catch (erro) {
-    console.warn("Lambda indisponível", erro);
+    console.warn("Lambda indisponível:", erro);
     return false;
   }
 }
 
-async function atualizarDashboard(tipo) {
+// Lê o JSON gravado no S3 e desenha estatísticas, gráfico e tabela.
+async function atualizarDashboard(tipo, lambdaOk = true) {
   const { unidade } = TIPOS[tipo];
   const elStats = document.getElementById(`stats-${tipo}`);
   const elUltimos = document.getElementById(`ultimos-${tipo}`);
+  const elFonte = document.getElementById(`fonte-${tipo}`);
+  const avisoLambda = lambdaOk ? "" : " A Lambda não respondeu (veja o Console, F12).";
 
   try {
     const resp = await fetch(`${BUCKET_URL}/dados/${tipo}.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!resp.ok) throw new Error(resp.status);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const dados = await resp.json();
     const s = dados.estatisticas;
     const sinal = s.variacao_percentual > 0 ? "+" : "";
@@ -232,34 +259,43 @@ async function atualizarDashboard(tipo) {
       .map((r) => `<tr><td>${formatarData(r.data)}</td><td>${formatarNumero(r.consumo)} ${unidade}</td></tr>`)
       .join("") || `<tr><td colspan="2">Nenhum registro.</td></tr>`;
 
-    if (typeof Chart !== "undefined") {
-      if (graficos[tipo]) graficos[tipo].destroy();
-      graficos[tipo] = new Chart(document.getElementById(`grafico-${tipo}`), {
-        type: tipo === "agua" ? "line" : "bar",
-        data: {
-          labels: dados.registros.map((r) => formatarData(r.data)),
-          datasets: [{
-            label: `Consumo (${unidade})`,
-            data: dados.registros.map((r) => r.consumo),
-            borderColor: CORES[tipo],
-            backgroundColor: CORES[tipo] + "99",
-            tension: 0.3
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
+    elFonte.textContent =
+      `Fonte: Amazon S3 · atualizado em ${new Date(dados.atualizado_em).toLocaleString("pt-BR")}.${avisoLambda}`;
+
+    if (typeof Chart === "undefined") {
+      elFonte.textContent += " Gráfico indisponível: o Chart.js não carregou.";
+      return;
     }
+    if (graficos[tipo]) graficos[tipo].destroy();
+    graficos[tipo] = new Chart(document.getElementById(`grafico-${tipo}`), {
+      type: tipo === "agua" ? "line" : "bar",
+      data: {
+        labels: dados.registros.map((r) => formatarData(r.data)),
+        datasets: [{
+          label: `Consumo (${unidade})`,
+          data: dados.registros.map((r) => r.consumo),
+          borderColor: CORES[tipo],
+          backgroundColor: CORES[tipo] + "99",
+          tension: 0.3
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
   } catch (erro) {
-    elStats.innerHTML = `<li>Sem dados no painel ainda.</li>`;
+    elStats.innerHTML = "";
     elUltimos.innerHTML = "";
+    elFonte.textContent = `Não foi possível ler os dados do S3 (${erro.message}).${avisoLambda}`;
   }
 }
 
 async function aposAlterar(tipo, acao) {
-  await sincronizarS3(tipo, acao);
-  await atualizarDashboard(tipo);
+  const ok = await sincronizarS3(tipo, acao);
+  await atualizarDashboard(tipo, ok);
 }
 
 for (const tipo of Object.keys(TIPOS)) {
-  carregar(tipo).then((ok) => { if (ok) aposAlterar(tipo, "carga_inicial"); });
+  carregar(tipo).then((ok) => {
+    if (ok) aposAlterar(tipo, "carga_inicial");
+    else atualizarDashboard(tipo, false);
+  });
 }
