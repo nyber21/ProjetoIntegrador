@@ -1,4 +1,6 @@
 const API_URL = "";
+const BUCKET_URL = "https://integrador-s3-242065761170-us-east-1-an.s3.us-east-1.amazonaws.com";
+const LAMBDA_URL = "https://i40knsq4gk.execute-api.us-east-1.amazonaws.com/default/salvarRegistros";
 
 const TIPOS = {
   agua:    { rota: "/gastos-agua",    unidade: "L"   },
