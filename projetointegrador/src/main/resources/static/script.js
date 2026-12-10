@@ -81,9 +81,11 @@ async function carregar(tipo) {
   try {
     estado[tipo] = await requisicao(tipo);
     renderizar(tipo);
+    return true;
   } catch (erro) {
     elTbody(tipo).innerHTML =
       `<tr><td colspan="3">Não foi possível carregar os dados. O servidor está ligado?</td></tr>`;
+    return false;
   }
 }
 
@@ -104,6 +106,7 @@ for (const tipo of Object.keys(TIPOS)) {
       });
       editando[tipo] = null;
       renderizar(tipo);
+      aposAlterar(tipo, "criar");
       form.reset();
       botao.textContent = "Cadastrado!";
     } catch (erro) {
@@ -148,6 +151,7 @@ for (const tipo of Object.keys(TIPOS)) {
           });
           editando[tipo] = null;
           renderizar(tipo);
+          aposAlterar(tipo, "atualizar");
           break;
         }
 
@@ -156,6 +160,7 @@ for (const tipo of Object.keys(TIPOS)) {
           estado[tipo] = await requisicao(tipo, "DELETE", null, id);
           if (editando[tipo] === id) editando[tipo] = null;
           renderizar(tipo);
+          aposAlterar(tipo, "apagar");
           break;
       }
     } catch (erro) {
@@ -184,5 +189,77 @@ document.getElementById("form-calc").addEventListener("submit", (e) => {
   document.getElementById("resultado").hidden = false;
 });
 
-carregar("agua");
-carregar("energia");
+// ---------- dashboard (Lambda + S3) ----------
+
+const graficos = {};
+const CORES = { agua: "#2b8fd6", energia: "#e8a317" };
+
+async function sincronizarS3(tipo, acao) {
+  try {
+    const resp = await fetch(LAMBDA_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tipo, acao, registros: estado[tipo] })
+    });
+    return resp.ok;
+  } catch (erro) {
+    console.warn("Lambda indisponível", erro);
+    return false;
+  }
+}
+
+async function atualizarDashboard(tipo) {
+  const { unidade } = TIPOS[tipo];
+  const elStats = document.getElementById(`stats-${tipo}`);
+  const elUltimos = document.getElementById(`ultimos-${tipo}`);
+
+  try {
+    const resp = await fetch(`${BUCKET_URL}/dados/${tipo}.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!resp.ok) throw new Error(resp.status);
+    const dados = await resp.json();
+    const s = dados.estatisticas;
+    const sinal = s.variacao_percentual > 0 ? "+" : "";
+
+    elStats.innerHTML = `
+      <li><span>Total</span><strong>${formatarNumero(s.total)} ${unidade}</strong></li>
+      <li><span>Média</span><strong>${formatarNumero(s.media)} ${unidade}</strong></li>
+      <li><span>Maior</span><strong>${formatarNumero(s.maximo)} ${unidade}</strong></li>
+      <li><span>Menor</span><strong>${formatarNumero(s.minimo)} ${unidade}</strong></li>
+      <li class="${s.alerta ? "alerta" : ""}"><span>Último vs média</span>
+        <strong>${sinal}${s.variacao_percentual}%</strong></li>`;
+
+    elUltimos.innerHTML = dados.registros.slice(-5).reverse()
+      .map((r) => `<tr><td>${formatarData(r.data)}</td><td>${formatarNumero(r.consumo)} ${unidade}</td></tr>`)
+      .join("") || `<tr><td colspan="2">Nenhum registro.</td></tr>`;
+
+    if (typeof Chart !== "undefined") {
+      if (graficos[tipo]) graficos[tipo].destroy();
+      graficos[tipo] = new Chart(document.getElementById(`grafico-${tipo}`), {
+        type: tipo === "agua" ? "line" : "bar",
+        data: {
+          labels: dados.registros.map((r) => formatarData(r.data)),
+          datasets: [{
+            label: `Consumo (${unidade})`,
+            data: dados.registros.map((r) => r.consumo),
+            borderColor: CORES[tipo],
+            backgroundColor: CORES[tipo] + "99",
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+  } catch (erro) {
+    elStats.innerHTML = `<li>Sem dados no painel ainda.</li>`;
+    elUltimos.innerHTML = "";
+  }
+}
+
+async function aposAlterar(tipo, acao) {
+  await sincronizarS3(tipo, acao);
+  await atualizarDashboard(tipo);
+}
+
+for (const tipo of Object.keys(TIPOS)) {
+  carregar(tipo).then((ok) => { if (ok) aposAlterar(tipo, "carga_inicial"); });
+}
