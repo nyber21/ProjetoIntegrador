@@ -215,7 +215,7 @@ document.getElementById("form-calc-agua").addEventListener("submit", (e) => {
 // ---------- dashboard (Lambda + S3) ----------
 
 const graficos = {};
-const CORES = { agua: "#10427f", energia: "#ee6c23" };
+const CORES = { agua: "#166a8f", energia: "#b56a10" };
 
 // Envia a lista atual para a Lambda, que grava o JSON no S3.
 async function sincronizarS3(tipo, acao) {
