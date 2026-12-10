@@ -1,172 +1,654 @@
+/* ============================================================
+   RESET & VARIÁVEIS
+============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
 :root {
-  --fundo: #ffffff;
-  --painel: #eaf2fa;
-  --texto: #10202b;
-  --suave: #51677a;
-  --borda: #cfdeed;
-  --agua: #10427f;
-  --energia: #ee6c23;
-  --energia-escura: #a84408;
-  --desperdicio: #b33a0b;
+  --navy:        #0f2c45;
+  --navy-2:      #173d5c;
+  --navy-3:      #1f4a6b;
+  --steel:       #5a6f80;
+  --steel-2:     #8697a6;
+  --line:        #d9e0e6;
+  --line-2:      #e7ecf0;
+  --bg:          #f5f6f8;
+  --card:        #ffffff;
+  --energy:      #b56a10;
+  --energy-soft: #f6efe3;
+  --water:       #166a8f;
+  --water-soft:  #e6f1f6;
+  --red:         #a4342c;
+  --text:        #1e2b36;
+  --text-soft:   #5e6c78;
+  --radius:      4px;
+  --font:        "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
 
 body {
-  font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  background: var(--fundo);
-  color: var(--texto);
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-.menu {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; justify-content: flex-end; align-items: center; gap: 32px;
-  height: 67px; padding: 0 40px;
-  background: var(--painel);
+/* ============================================================
+   CABEÇALHO
+============================================================ */
+.site-header {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom: 3px solid var(--water);
 }
-.menu a {
-  color: #000; font-weight: 800; font-size: 0.9rem;
-  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
-  transition: opacity 0.2s;
+
+.site-header-top {
+  background: var(--navy-2);
+  font-size: .78rem;
+  color: #c8d3db;
+  border-bottom: 1px solid rgba(255,255,255,.06);
 }
-.menu a:hover { opacity: 0.6; }
+.site-header-top .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 34px;
+}
+.site-header-top a {
+  color: #c8d3db;
+  text-decoration: none;
+  margin-left: 18px;
+}
+.site-header-top a:hover { color: #ffffff; text-decoration: underline; }
 
-.pagina { max-width: 764px; margin: 0 auto; padding: 32px 32px 60px; }
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
 
-.tela { display: none; animation: entrar 0.45s ease-out; }
+.brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 38px; height: 38px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .8rem; letter-spacing: .5px;
+}
+.brand-text strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+.brand-text span {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: #9fb3c1;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #cfe0e9;
+  border: 1px solid rgba(255,255,255,.18);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+}
+.status-badge .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #4caf7d;
+}
+
+/* ============================================================
+   NAVEGAÇÃO
+============================================================ */
+.main-nav {
+  background: var(--navy-2);
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.main-nav .container {
+  display: flex;
+  overflow-x: auto;
+}
+.nav-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #b9c8d3;
+  font-family: var(--font);
+  font-size: .88rem;
+  font-weight: 500;
+  padding: 14px 22px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.nav-btn:hover { color: #ffffff; background: rgba(255,255,255,.04); }
+.nav-btn.active {
+  color: #ffffff;
+  border-bottom-color: var(--water);
+  background: rgba(255,255,255,.03);
+}
+
+/* ============================================================
+   LAYOUT
+============================================================ */
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.page { display: none; }
+.page.active-page { display: block; }
+
+.page-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.page-heading h1 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: -.2px;
+}
+.page-heading .sub {
+  font-size: .8rem;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   CARDS DE SENSOR
+============================================================ */
+.sensor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.sensor-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sensor-card.energy { border-top: 4px solid var(--energy); }
+.sensor-card.water  { border-top: 4px solid var(--water); }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-2);
+  background: #fafbfc;
+}
+.card-head h2 {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.card-head .unit-tag {
+  font-size: .7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 3px 9px;
+  border-radius: 2px;
+  color: var(--steel);
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+/* Display do medidor */
+.meter-display {
+  padding: 22px 20px 18px;
+  background: var(--navy);
+  color: #e8eef2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.meter-reading { display: flex; align-items: baseline; gap: 8px; }
+.meter-value {
+  font-family: "Consolas", "SF Mono", "Courier New", monospace;
+  font-size: 2.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.meter-unit {
+  font-size: .85rem;
+  color: #93a8b6;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.meter-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #9fc3d6;
+}
+.meter-live .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #4caf7d;
+}
+
+/* Métricas */
+.metric-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line-2);
+}
+.metric { padding: 14px 20px; }
+.metric + .metric { border-left: 1px solid var(--line-2); }
+.metric-label {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--steel-2);
+  margin-bottom: 5px;
+}
+.metric-value {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.metric-value small {
+  font-size: .72rem;
+  font-weight: 500;
+  color: var(--steel);
+  margin-left: 4px;
+}
+
+.card-table { padding: 4px 0 8px; }
+.card-table h3 {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--steel);
+  font-weight: 600;
+  padding: 14px 20px 8px;
+}
+
+/* ============================================================
+   TABELAS
+============================================================ */
+.table-wrapper { width: 100%; overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .84rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+thead th {
+  text-align: left;
+  padding: 9px 20px;
+  background: #f4f6f8;
+  color: var(--steel);
+  font-weight: 600;
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--line);
+}
+tbody td {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--text);
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #fafbfc; }
+
+.row-today td { background: #f7fbfd; font-weight: 600; }
+.row-today td:first-child {
+  border-left: 3px solid var(--water);
+  padding-left: 17px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: .64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.tag-energy { background: var(--energy-soft); color: var(--energy); }
+.tag-water  { background: var(--water-soft); color: var(--water); }
+.tag-peak   { background: #f3e6e5; color: var(--red); }
+
+/* ============================================================
+   PAINÉIS DE HISTÓRICO
+============================================================ */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-bottom: 22px;
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.panel-head {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+  background: #fafbfc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-head h3 {
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--navy);
+}
+.panel-head .count {
+  font-size: .68rem;
+  color: var(--steel-2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   RODAPÉ
+============================================================ */
+.site-footer {
+  background: var(--navy);
+  color: #8fa3b1;
+  font-size: .74rem;
+  padding: 22px 0;
+  margin-top: 40px;
+  border-top: 3px solid var(--water);
+}
+.site-footer .container {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.site-footer a { color: #b9c8d3; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+
+/* ============================================================
+   ANIMAÇÃO DISCRETA
+============================================================ */
+@keyframes valueFlash {
+  0%   { background: #e6f1f6; }
+  100% { background: transparent; }
+}
+.flash td { animation: valueFlash 1.2s ease; }
+
+/* ============================================================
+   RESPONSIVO
+============================================================ */
+@media (max-width: 900px) {
+  .sensor-grid, .two-col { grid-template-columns: 1fr; }
+  .meter-value { font-size: 2.2rem; }
+  html { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .container { padding: 0 16px; }
+  .app { padding: 20px 16px 36px; }
+  .brand-text strong { font-size: .95rem; }
+  .nav-btn { padding: 12px 16px; font-size: .82rem; }
+  .metric-row { grid-template-columns: 1fr; }
+  .metric + .metric { border-left: none; border-top: 1px solid var(--line-2); }
+  .site-header-top .container { font-size: .7rem; }
+}
+
+/* ============================================================
+   ADAPTAÇÕES PARA O SITE (navegação por links, cadastro manual,
+   painel alimentado pelo S3 e calculadoras)
+============================================================ */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+.app { flex: 1; width: 100%; }
+[hidden] { display: none !important; }
+
+/* ---------- navegação por links (#inicio, #cadastrar, #agua, #energia) ---------- */
+a.nav-btn { display: block; text-decoration: none; line-height: 1.5; }
+body:not(:has(.tela:target)) .nav-btn[href="#inicio"],
+body:has(#inicio:target)     .nav-btn[href="#inicio"],
+body:has(#cadastrar:target)  .nav-btn[href="#cadastrar"],
+body:has(#energia:target)    .nav-btn[href="#energia"],
+body:has(#agua:target)       .nav-btn[href="#agua"] {
+  color: #ffffff;
+  border-bottom-color: var(--water);
+  background: rgba(255,255,255,.03);
+}
+
+.tela { display: none; scroll-margin-top: 300px; }
 #inicio { display: block; }
 .tela:target { display: block; }
-.pagina:has(#agua:target, #energia:target, #cadastrar:target) #inicio { display: none; }
+.app:has(#cadastrar:target, #energia:target, #agua:target) #inicio { display: none; }
+.tela > .panel, .tela > .totais { margin-bottom: 22px; }
 
-@keyframes entrar { from { opacity: 0; transform: translateY(14px); } }
-
-h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
-
-.titulo { background: var(--painel); border-radius: 8px; padding: 12px 18px 10px; margin-bottom: 32px; }
-.titulo h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.1; color: #000; }
-.titulo .sub { margin: 2px 0 0; font-size: 0.85rem; font-weight: 800; color: #000; }
-
-.cartoes {
+/* ---------- painel inicial (HTML gerado pelo script.js a partir do JSON do S3) ---------- */
+.dash-stats {
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 32px 120px;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line-2);
 }
+.dash-stats:empty { display: none; }
+.dash-stats li { padding: 14px 20px; display: flex; flex-direction: column; gap: 5px; }
+.dash-stats li span {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--steel-2);
+}
+.dash-stats li strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.dash-stats li:nth-child(n+2) { border-top: 1px solid var(--line-2); }
+.dash-stats li:nth-child(n+3):nth-child(odd) { border-left: 1px solid var(--line-2); }
+.dash-stats li.alerta strong { color: var(--red); }
+
+/* primeiro item (Total) = display do medidor */
+.dash-stats li:first-child {
+  grid-column: 1 / -1;
+  background: var(--navy);
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 22px 20px 18px;
+  border-top: none;
+}
+.dash-stats li:first-child span { color: #9fc3d6; letter-spacing: 1.2px; }
+.dash-stats li:first-child strong {
+  font-family: "Consolas", "SF Mono", "Courier New", monospace;
+  font-size: 2.5rem;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.dash-grafico { position: relative; height: 230px; margin: 18px 20px 6px; }
+.dash-fonte {
+  margin-top: auto;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line-2);
+  background: #fafbfc;
+  font-size: .72rem;
+  color: var(--steel);
+}
+
+/* ---------- cadastro ---------- */
 .cartao {
-  background: var(--painel);
-  border-radius: 4px 4px 36px 36px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   overflow: hidden;
-  transition: transform 0.25s, box-shadow 0.25s;
 }
-.cartao:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(16, 32, 43, 0.12); }
-
-.cartao h2 { text-align: center; padding: 8px; background: var(--cor); }
-.cartao h2 a {
-  color: #fff; font-size: 2.2rem; font-weight: 800; line-height: 1.2;
-  text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px;
+.cartao.energia { border-top: 4px solid var(--energy); }
+.cartao.agua    { border-top: 4px solid var(--water); }
+.cartao h2 {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-2);
+  background: #fafbfc;
+  font-size: .95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
 }
-.cartao.agua { --cor: var(--agua); }
-.cartao.energia { --cor: var(--energia); }
+.cartao h2 a { color: var(--navy); text-decoration: none; }
+.cartao h2 a:hover { text-decoration: underline; }
+.cartao form { padding: 20px; display: grid; gap: 16px; }
 
-.cartao form 
-{ padding: 14px 12px 24px; display: grid; gap: 10px; }
-.acao { font-size: 1.15rem; font-weight: 800; color: #000; margin-bottom: 2px;
-  justify-self: start; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.cartao input:nth-of-type(2) { margin-top: 34px; }
-
-.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
+label {
+  display: block;
+  font-size: .68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--steel);
+  margin-bottom: 6px;
+}
 input {
-  font: inherit; color: inherit;
-  height: 40px; padding: 0 12px;
-  border: 2px solid transparent;
-  border-radius: 0;
-  background: #fff;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  font: inherit;
+  font-size: .92rem;
+  padding: 10px 12px;
+  color: var(--text);
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
-input::placeholder { color: var(--suave); }
-input:focus { outline: none; border-color: var(--cor, var(--agua)); box-shadow: 0 0 0 4px rgba(16, 66, 127, 0.15); }
-.energia input:focus { box-shadow: 0 0 0 4px rgba(238, 108, 35, 0.2); }
+input:focus { outline: 2px solid var(--navy-3); outline-offset: 0; border-color: var(--navy-3); }
 
-button {
-  margin-top: 14px;
-  font: inherit; font-weight: 600;
-  padding: 11px 20px;
-  border: 0; border-radius: 6px;
-  background: var(--cor, var(--agua));
-  color: #fff; cursor: pointer;
-  transition: filter 0.2s, transform 0.15s;
+button[type="submit"] {
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 12px 18px;
+  color: #ffffff;
+  background: var(--navy-3);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: filter .15s;
 }
-button:hover { filter: brightness(1.12); transform: translateY(-2px); }
-button:active { transform: scale(0.97); }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--agua); outline-offset: 3px; }
+button[type="submit"]:hover { filter: brightness(1.12); }
+button[type="submit"]:disabled { opacity: .6; cursor: default; }
+.cartao.energia button[type="submit"], .tela.energia button[type="submit"] { background: var(--energy); }
+.cartao.agua button[type="submit"],    .tela.agua button[type="submit"]    { background: var(--water); }
 
-.tela.agua { --cor: var(--agua); }
-.tela.energia { --cor: var(--energia); }
-.tela > h1 {
-  background: var(--cor); color: #fff;
-  padding: 10px 20px; border-radius: 8px 8px 0 0;
+/* ---------- páginas de energia e água ---------- */
+.totais p {
+  background: var(--navy);
+  color: #9fc3d6;
+  padding: 20px 22px;
+  border-radius: var(--radius);
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
 }
-
-.totais {
-  display: flex; flex-wrap: wrap; gap: 8px 32px;
-  padding: 18px 20px;
-  background: var(--painel);
-}
-.totais strong { font-size: 1.5rem; }
-
-.rolagem { overflow-x: auto; background: var(--painel); border-radius: 0 0 36px 36px; padding: 0 20px 20px; }
-table { width: 100%; border-collapse: collapse; min-width: 480px; background: #fff; border-radius: 6px; overflow: hidden; }
-th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--borda); }
-th { font-size: 0.85rem; color: var(--suave); background: #f6f9fd; }
-tbody tr { transition: background 0.2s; }
-tbody tr:hover { background: var(--painel); }
-
-.acoes { display: flex; gap: 16px; }
-.acoes a { color: var(--agua); font-weight: 600; font-size: 0.9rem; }
-.acoes a.apagar { color: var(--desperdicio); }
-
-/* ===== Calculadora de energia ===== */
-.calculadora { margin-top: 32px; padding: 24px; border: 2px solid var(--energia); border-radius: 8px 8px 36px 36px; }
-.calculadora h2 { font-size: 1.2rem; margin-bottom: 14px; }
-.calculadora form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; align-items: end; }
-.campo { display: flex; flex-direction: column; gap: 6px; }
-.calculadora input { border: 2px solid var(--borda); }
-.calculadora button { margin: 0; background: var(--energia); }
-
-.resultado { margin-top: 18px; padding: 16px 18px; border-radius: 8px; background: #fde3d2; }
-.resultado output { font-weight: 800; font-size: 1.4rem; }
-.resultado .custo { color: var(--energia-escura); font-weight: 600; }
-.resultado.aparece { animation: surgir 0.5s cubic-bezier(.2,.9,.3,1.3); }
-@keyframes surgir { from { opacity: 0; transform: scale(0.94) translateY(10px); } }
-
-@media (max-width: 520px) {
-  .menu { justify-content: center; gap: 18px; padding: 0 12px; }
-  .pagina { padding: 24px 16px 48px; }
+#energia .totais p { border-top: 4px solid var(--energy); }
+#agua .totais p    { border-top: 4px solid var(--water); }
+.totais strong {
+  font-family: "Consolas", "SF Mono", "Courier New", monospace;
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #ffffff;
+  margin-right: 12px;
+  text-transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+td.acoes { white-space: nowrap; }
+.acoes a {
+  font-size: .74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  text-decoration: none;
+  margin-right: 16px;
+  color: var(--water);
 }
+.tela.energia .acoes a { color: var(--energy); }
+.acoes a.apagar, .tela .acoes a.apagar { color: var(--red); }
+.acoes a:hover { text-decoration: underline; }
+td input { padding: 6px 8px; font-size: .84rem; max-width: 180px; }
 
-/* ===== Calculadora de água ===== */
-.calculadora.agua { border-color: var(--agua); }
-.calculadora.agua button { background: var(--agua); }
-.calculadora.agua .resultado { background: #dbe8f7; }
-.calculadora.agua .resultado .custo { color: var(--agua); }
+/* ---------- calculadoras ---------- */
+.calc-corpo { padding: 20px; }
+.calculadora form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.resultado {
+  margin: 0 20px 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+}
+.tela.energia .resultado { background: var(--energy-soft); }
+.tela.agua .resultado    { background: var(--water-soft); }
+.resultado output { font-weight: 700; }
+.resultado .custo { margin-top: 4px; font-size: 1.25rem; font-weight: 700; }
+.tela.energia .resultado .custo { color: var(--energy); }
+.tela.agua .resultado .custo    { color: var(--water); }
 
-/* ===== Dashboard ===== */
-.dashboard h2 { font-size: 1.3rem; margin-bottom: 16px; }
-.dash-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
-.dash-card { background: var(--painel); border-radius: 4px 4px 36px 36px; overflow: hidden; }
-.dash-card h3 { background: var(--cor); color: #fff; text-align: center; padding: 8px; font-size: 1.4rem; }
-.dash-card.agua { --cor: var(--agua); }
-.dash-card.energia { --cor: var(--energia); }
-.dash-corpo { padding: 16px 16px 22px; }
-.dash-stats { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.dash-stats li { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--suave); }
-.dash-stats strong { font-size: 1.05rem; color: var(--texto); }
-.dash-stats li.alerta strong { color: var(--desperdicio); }
-.dash-grafico { position: relative; height: 220px; margin-bottom: 16px; background: #fff; border-radius: 6px; padding: 8px; }
-.dash-tabela { min-width: 0; font-size: 0.9rem; }
-.dash-fonte { margin-top: 12px; font-size: 0.75rem; color: var(--suave); }
+@media (max-width: 900px) {
+  .dash-stats li:first-child strong, .totais strong { font-size: 2rem; }
+}
+@media (max-width: 600px) {
+  .dash-stats { grid-template-columns: 1fr; }
+  .dash-stats li:nth-child(n+3):nth-child(odd) { border-left: none; }
+  .dash-grafico { margin: 14px 12px 6px; }
+}
